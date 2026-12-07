@@ -1,0 +1,25 @@
+name: RTL Simulation CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  rtl-simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Compile and run 8C_AGC testbench
+        run: |
+          iverilog -g2005 -o sim.vvp design/comp.v design/error_detection.v design/lut.v design/tem_avg.v design/top_agc_8ch.v tb/tb_top_agc_8ch.v
+          vvp sim.vvp | tee sim.log
+          grep -q "AGC Results" sim.log
